@@ -1,0 +1,51 @@
+name: test
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e '.[test]'
+      - run: python -m pytest
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # An older default Python must not stop the action.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+      - run: python3 -m http.server 8765 --bind 127.0.0.1 --directory examples/birdlist/site &
+      - uses: ./
+        with:
+          config: examples/birdlist/facts.toml
+
+  action-in-container:
+    runs-on: ubuntu-latest
+    container: python:3.12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # The files belong to another user than the container's, which git refuses.
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - run: python3 -m http.server 8765 --bind 127.0.0.1 --directory examples/birdlist/site &
+      - uses: ./
+        with:
+          config: examples/birdlist/facts.toml

@@ -1,0 +1,63 @@
+GOOD = "[[fact]]\nid = 'a'\nrun = 'touch ran; echo 5'\n[[fact.place]]\nfile = 'x.md'\nfind = '{value} tests'\n"
+
+
+def test_a_config_mistake_stops_the_run_before_any_command(project):
+    for old, new, reason in (
+        ("[[fact]]", "[[fatc]]", "unknown key 'fatc'"),
+        (GOOD, "", "lists no facts"),
+        (GOOD, "[[fact]", "not valid TOML"),
+        ("[[fact.place]]\nfile = 'x.md'\nfind = '{value} tests'\n", "", "lists no places"),
+        ("find =", "floor_witin = 3\nfind =", "unknown key 'floor_witin'"),
+        ("find =", "url = 'https://example.com'\nfind =", "exactly one of"),
+        ("file = 'x.md'", "url = 'file:///etc/passwd'", "must start with http"),
+        ("file = 'x.md'", "file = 'x.md'\nsource = 'x.tex'", "only applies to a pdf"),
+        ("file = 'x.md'", "pdf = 'x.pdf'\nraw = true", "does not apply to a pdf"),
+        ("{value} tests", "tests", "{value} exactly once"),
+        ("find = '{value} tests'", "regex = '\\d+ tests'", "exactly one (group)"),
+        ("find = '{value} tests'", "regex = '(\\d+ tests'", "bad pattern"),
+        ("run =", "github_token = 'yes'\nrun =", "github_token is true or false"),
+        ("find =", "floor_within = true\nfind =", "must be a number"),
+        (GOOD, GOOD + GOOD, "share the id 'a'"),
+    ):
+        project.write("facts.toml", GOOD.replace(old, new))
+        status, out = project.check()
+        assert status == 2, new
+        assert reason in out, new
+    assert not (project.root / "ran").exists()
+
+
+def test_list_shows_the_commands_and_runs_none(project):
+    project.write("facts.toml", GOOD)
+    status, out = project.check("--list")
+    assert status == 0
+    assert "touch ran; echo 5" in out and "x.md" in out
+    assert not (project.root / "ran").exists()
+
+
+def test_nothing_printed_can_hide_part_of_a_command_or_page(project, site):
+    site.pages["/"] = (200, {"Content-Type": "text/plain"}, b"by Bob\x1b[2K\rby Ada")
+    project.write("facts.toml", "[[fact]]\nid = \"a\\u001b[1A\"\ntype = 'text'\n"
+                                "run = \"echo 5; touch ran #\\r  runs   echo 5\\u001b[2K\\u202e\\ntrue\"\n"
+                                f"[[fact.place]]\nurl = '{site.url}/'\nfind = 'by {{value}}'\n")
+    status, listed = project.check("--list")
+    assert status == 0
+    assert "echo 5; touch ran #\\r  runs   echo 5\\x1b[2K\\u202e\n       | true\n" in listed
+    status, checked = project.check()
+    assert status == 1 and "Bob" in checked
+    for out in (listed, checked):
+        assert all(char.isprintable() or char == "\n" for char in out), ascii(out)
+
+
+def test_offline_says_what_it_did_not_check(project, site):
+    project.write("x.md", "5 tests")
+    project.write("facts.toml", GOOD + f"[[fact.place]]\nurl = '{site.url}'\nfind = '{{value}} tests'\n")
+    status, out = project.check("--offline")
+    assert status == 0
+    assert "0 problems, 1 ok, 1 skipped" in out
+    assert site.seen == []
+
+
+def test_only_rejects_an_unknown_fact(project):
+    project.write("facts.toml", GOOD)
+    status, out = project.check("--only", "typo")
+    assert (status, "no fact has the id typo" in out) == (2, True)

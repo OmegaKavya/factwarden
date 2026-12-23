@@ -1,0 +1,40 @@
+[[fact]]
+id = "species"
+run = "tail -n +2 species.csv | wc -l"
+
+[[fact.place]]
+file = "README.md"
+find = "field list of {value} species"
+
+[[fact.place]]
+file = "README.md"
+find = "badge/species-{value}-blue"
+
+[[fact.place]]
+pdf = "guide.pdf"
+source = "guide.txt"
+find = "describes {value} species"
+
+[[fact.place]]
+url = "http://127.0.0.1:8765/"
+find = "{value}+ species"
+floor_within = 5
+
+[[fact.place]]
+url = "http://127.0.0.1:8765/"
+raw = true
+find = 'content="A field list of {value} species.'
+
+[[fact]]
+id = "release"
+type = "text"
+run = "cat VERSION"
+
+[[fact.place]]
+file = "README.md"
+find = "Current release: {value}"
+
+[[fact.place]]
+pdf = "guide.pdf"
+source = "guide.txt"
+find = "field guide, release {value}"
