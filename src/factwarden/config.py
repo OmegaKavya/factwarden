@@ -7,6 +7,7 @@ import re
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from factwarden.markdown import MARKDOWN_NAME, as_read
 from factwarden.text import clean
@@ -60,7 +61,8 @@ class Config:
 def load(path):
     path = Path(path)
     try:
-        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        # utf-8-sig drops the byte order mark some editors write, which TOML rejects.
+        data = tomllib.loads(path.read_text(encoding="utf-8-sig"))
     except OSError as error:
         raise ConfigError(f"cannot read {path}: {error.strerror}") from None
     except (tomllib.TOMLDecodeError, UnicodeDecodeError) as error:
@@ -134,8 +136,13 @@ def _place(table, numeric, where):
         raise ConfigError(f"{where}: source only applies to a pdf")
     if "raw" in table and (kind in ("pdf", "github_bio") or not isinstance(table["raw"], bool)):
         raise ConfigError(f"{where}: raw is true or false, and does not apply to a pdf or github_bio")
-    if kind == "url" and not re.match(r"https?://[^/\s]", target):
-        raise ConfigError(f"{where}: a url must start with http:// or https://")
+    if kind == "url":
+        if not re.match(r"https?://[^/\s]", target):
+            raise ConfigError(f"{where}: a url must start with http:// or https://")
+        try:
+            urlsplit(target).port  # raises for an unclosed bracket or a port that is not a number
+        except ValueError as error:
+            raise ConfigError(f"{where}: not a valid address: {error}") from None
     if kind == "github_readme" and not re.fullmatch(r"[\w.-]+(/[\w.-]+)?", target):
         raise ConfigError(f"{where}: github_readme is a user name or owner/repo")
     if kind == "github_bio" and not re.fullmatch(r"[\w-]+", target):
@@ -189,8 +196,9 @@ def _text(table, key, where):
 
 def _seconds(table, key, default):
     value = table.get(key, default)
-    if not _is_number(value) or value <= 0:
-        raise ConfigError(f"[settings]: {key} must be a number of seconds above zero")
+    # The upper limit also refuses inf and nan, which the timers cannot take.
+    if not _is_number(value) or not 0 < value <= 86400:
+        raise ConfigError(f"[settings]: {key} must be a number of seconds above zero, at most 86400")
     return value
 
 

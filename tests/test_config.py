@@ -18,12 +18,23 @@ def test_a_config_mistake_stops_the_run_before_any_command(project):
         ("run =", "github_token = 'yes'\nrun =", "github_token is true or false"),
         ("find =", "floor_within = true\nfind =", "must be a number"),
         (GOOD, GOOD + GOOD, "share the id 'a'"),
+        ("file = 'x.md'", "url = 'http://[bad/'", "not a valid address"),
+        ("file = 'x.md'", "url = 'http://host:port/'", "not a valid address"),
+        (GOOD, "[settings]\ncommand_timeout = inf\n" + GOOD, "at most 86400"),
+        (GOOD, "[settings]\nfetch_timeout = nan\n" + GOOD, "at most 86400"),
     ):
         project.write("facts.toml", GOOD.replace(old, new))
         status, out = project.check()
         assert status == 2, new
         assert reason in out, new
     assert not (project.root / "ran").exists()
+
+
+def test_a_byte_order_mark_does_not_spoil_the_config(project):
+    project.write("x.md", "5 tests")
+    project.write("facts.toml", "\ufeff" + GOOD)
+    status, out = project.check()
+    assert status == 0, out
 
 
 def test_list_shows_the_commands_and_runs_none(project):
