@@ -79,6 +79,8 @@ def test_a_pdf_older_than_its_source(project):
 
 def test_commit_times_decide_when_git_holds_both_files(project, monkeypatch):
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    # Some machines trust every directory in the system config.
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
 
     def git(*arguments, day=1, **options):
         return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *arguments],
