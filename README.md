@@ -213,6 +213,9 @@ jobs:
           config: facts.toml
 ```
 
+The two inputs are `config`, the path to the config file (default `facts.toml`), and `github-token`, used
+to read public GitHub text (default the job's own token).
+
 Install whatever your commands need in an earlier step. The action finds or installs its own Python 3.11
 or newer without changing the job's. In a `container:` job, a pdf with a `source` also needs
 `git config --global --add safe.directory "$GITHUB_WORKSPACE"` first. Do not use it with
