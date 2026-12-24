@@ -109,7 +109,8 @@ def test_a_page_built_to_be_slow_is_read_in_time(project, site):
         site.html("/", "<p>418 tests</p>" + tail * 40_000)
         assert check(project, site)[0] == 0, tail
     site.html("/", "<div>" * 200_000 + "<p hidden>x" + "<svg><g/>" * 20_000 + "</p>")
-    assert "NOT FOUND" in check(project, site)[1] or "UNREADABLE" in check(project, site)[1]
+    line = check(project, site)[1]
+    assert "NOT FOUND" in line or "UNREADABLE" in line
 
 
 def test_slow_redirects_share_one_timeout(project, site):
