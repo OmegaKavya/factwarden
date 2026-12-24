@@ -24,7 +24,7 @@ It never edits anything.
 Needs Python 3.11 or newer, on macOS or Linux. In a virtual environment:
 
 ```console
-$ pip install git+https://github.com/OmegaKavya/factwarden
+$ pip install git+https://github.com/OmegaKavya/factwarden@v0.1.0
 $ factwarden --help
 ```
 
@@ -208,7 +208,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0    # needed when a pdf names its source
-      - uses: OmegaKavya/factwarden@main
+      - uses: OmegaKavya/factwarden@v0.1.0
         with:
           config: facts.toml
 ```

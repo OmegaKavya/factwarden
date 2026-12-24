@@ -1,3 +1,10 @@
+import re
+import tomllib
+from pathlib import Path
+
+from factwarden.cli import main
+
+ROOT = Path(__file__).parent.parent
 GOOD = "[[fact]]\nid = 'a'\nrun = 'touch ran; echo 5'\n[[fact.place]]\nfile = 'x.md'\nfind = '{value} tests'\n"
 
 
@@ -72,3 +79,11 @@ def test_only_rejects_an_unknown_fact(project):
     project.write("facts.toml", GOOD)
     status, out = project.check("--only", "typo")
     assert (status, "no fact has the id typo" in out) == (2, True)
+
+
+def test_the_readme_installs_the_version_the_command_reports(capsys):
+    assert main(["--version"]) == 0
+    version = capsys.readouterr().out.removeprefix("factwarden ").strip()
+    assert version == tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert re.findall(r"OmegaKavya/factwarden@v?(\S+)", readme) == [version, version]

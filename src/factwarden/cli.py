@@ -1,5 +1,6 @@
 import argparse
 import sys
+from importlib.metadata import version
 
 from factwarden.check import check
 from factwarden.config import ConfigError, load
@@ -30,7 +31,11 @@ def main(argv=None):
     parser.add_argument("--only", action="append", metavar="ID", help="check this fact only; repeatable")
     parser.add_argument("--offline", action="store_true", help="skip live pages and GitHub text")
     parser.add_argument("--list", action="store_true", help="show commands and places, and run nothing")
+    parser.add_argument("--version", action="store_true", help="show the version, and run nothing")
     options = parser.parse_args(argv)
+    if options.version:
+        print(f"factwarden {version('factwarden')}")
+        return 0
     for stream in (sys.stdout, sys.stderr):
         # A terminal that cannot show a character gets its code instead.
         if hasattr(stream, "reconfigure"):
