@@ -126,3 +126,24 @@ def test_slow_redirects_share_one_timeout(project, site):
     status, line = check(project, site)
     assert status == 1 and "no full answer within 1 seconds" in line
     assert time.monotonic() - started < 2
+
+
+def test_the_body_of_a_redirect_is_not_read(project, site):
+    sent = []
+
+    def endless():
+        for _ in range(3000):
+            sent.append(1)
+            yield bytes(100_000)
+
+    site.pages["/"] = lambda: (302, {"Location": "/new"}, endless())
+    site.pages["/new"] = (200, {"Content-Type": "text/plain"}, b"418 tests")
+    assert check(project, site)[0] == 0
+    assert len(sent) < 300
+
+
+def test_the_token_is_not_sent_unencrypted(project, monkeypatch):
+    monkeypatch.setenv("GH_TOKEN", "secret")
+    monkeypatch.setenv("GITHUB_API_URL", "http://api.invalid")
+    status, out = project.check_places("echo 418", "github_readme = 'octo'\nfind = '{value} tests'")
+    assert status == 1 and "the token was not sent" in out

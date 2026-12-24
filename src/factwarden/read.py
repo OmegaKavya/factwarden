@@ -12,6 +12,7 @@ import time
 import unicodedata
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 
 from pypdf import PdfReader
 
@@ -96,6 +97,9 @@ class Reader:
     def _github(self, path, accept, convert):
         base = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
         token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+        address = urlsplit(base)
+        if token and address.scheme != "https" and address.hostname not in ("127.0.0.1", "localhost", "::1"):
+            raise ReadError("GITHUB_API_URL is not an https address, so the token was not sent")
         return self._fetch(base + path, convert, accept, token)
 
     def _fetch(self, url, convert, accept="*/*", token=None):
@@ -156,13 +160,21 @@ class Reader:
             return ReadError(f"cannot read the answer: {type(error).__name__}: {error}")
 
 
+class _Redirect(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect without its body, which Python would read to the end, however long."""
+
+    def redirect_request(self, request, answer, *details):
+        answer.close()
+        return super().redirect_request(request, answer, *details)
+
+
 def _opener():
     """An opener that speaks http and https only, on redirects too."""
     opener = urllib.request.OpenerDirector()
     for handler in (
         urllib.request.ProxyHandler, urllib.request.UnknownHandler,
         urllib.request.HTTPHandler, urllib.request.HTTPSHandler,
-        urllib.request.HTTPDefaultErrorHandler, urllib.request.HTTPRedirectHandler,
+        urllib.request.HTTPDefaultErrorHandler, _Redirect,
         urllib.request.HTTPErrorProcessor,
     ):
         opener.add_handler(handler())

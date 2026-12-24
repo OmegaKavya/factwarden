@@ -37,6 +37,8 @@ runs:
         PYTHON: ${{ steps.find.outputs.python || steps.setup.outputs.python-path }}
       run: |
         "$PYTHON" -m venv "$RUNNER_TEMP/factwarden-env"
+        # The versions are locked already, and the job's own limits could contradict them.
+        unset PIP_CONSTRAINT
         pip="$RUNNER_TEMP/factwarden-env/bin/pip"
         "$pip" install --quiet --only-binary :all: --require-hashes -r "$GITHUB_ACTION_PATH/action/requirements.txt"
         "$pip" install --quiet --no-index --no-deps --no-build-isolation "$GITHUB_ACTION_PATH"

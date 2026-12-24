@@ -1,4 +1,5 @@
 import argparse
+import re
 import sys
 from importlib.metadata import version
 
@@ -6,18 +7,22 @@ from factwarden.check import check
 from factwarden.config import ConfigError, load
 
 PASSING = ("ok", "skipped", "ignored")
+# Python calls these printable, yet they show as nothing or as a blank.
+UNSEEN = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]")
 
 
 def plain(text):
     """The text with every control or invisible character spelled out, so that
     it can neither move the cursor nor hide what stands next to it."""
-    return "".join(char if char.isprintable() else char.encode("unicode_escape").decode("ascii")
+    return "".join(char if char.isprintable() and not UNSEEN.match(char) else char.encode("unicode_escape").decode("ascii")
                    for char in text)
 
 
 def show(text, stream=None):
-    """Print a line. A GitHub runner obeys "##[command]" wherever it stands."""
-    print(plain(text).replace("##[", "## ["), file=stream, flush=True)
+    """Print a line. A GitHub runner obeys "##[command]" wherever it stands, and
+    "::command::" at the start of a line."""
+    text = re.sub(r"^(\s*):(?=:)", r"\1: ", plain(text).replace("##[", "## ["))
+    print(text, file=stream, flush=True)
 
 
 def main(argv=None):

@@ -66,6 +66,17 @@ def test_nothing_printed_can_hide_part_of_a_command_or_page(project, site):
         assert all(char.isprintable() or char == "\n" for char in out), ascii(out)
 
 
+def test_nothing_printed_is_blank_or_commands_the_runner(project):
+    unseen = "\u3164\u115f\u2800\u034f\ufe0f\U000e0101"
+    project.write("facts.toml", f"[[fact]]\nid = '::stop-commands::x'\nrun = 'echo 5 #{unseen}'\n"
+                                "[[fact.place]]\nfile = 'x.md'\nfind = '{value} tests'\n")
+    for arguments in (["--list"], []):
+        _, out = project.check(*arguments)
+        assert not any(char in out for char in unseen), ascii(out)
+        assert not any(line.lstrip().startswith("::") for line in out.splitlines()), out
+    assert "\\u3164\\u115f\\u2800\\u034f\\ufe0f\\U000e0101" in project.check("--list")[1]
+
+
 def test_offline_says_what_it_did_not_check(project, site):
     project.write("x.md", "5 tests")
     project.write("facts.toml", GOOD + f"[[fact.place]]\nurl = '{site.url}'\nfind = '{{value}} tests'\n")
