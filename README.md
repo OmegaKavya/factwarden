@@ -24,7 +24,7 @@ It never edits anything.
 Needs Python 3.11 or newer, on macOS or Linux. In a virtual environment:
 
 ```console
-$ pip install git+https://github.com/OmegaKavya/factwarden@v0.1.0
+$ pip install git+https://github.com/OmegaKavya/factwarden@v0.1.1
 $ factwarden --help
 ```
 
@@ -208,13 +208,18 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0    # needed when a pdf names its source
-      - uses: OmegaKavya/factwarden@v0.1.0
+      - uses: OmegaKavya/factwarden@v0.1.1
         with:
           config: facts.toml
 ```
 
 The two inputs are `config`, the path to the config file (default `facts.toml`), and `github-token`, used
-to read public GitHub text (default the job's own token).
+to read public GitHub text (default the job's own token). The tool itself only reads
+with it, so `contents: read` is enough.
+
+The action installs its libraries from a list locked by hash, so a new release of one of them cannot
+change what runs in your job. To lock the action itself too, use the full commit hash of a release
+instead of its tag.
 
 Install whatever your commands need in an earlier step. The action finds or installs its own Python 3.11
 or newer without changing the job's. In a `container:` job, a pdf with a `source` also needs

@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "factwarden"
-version = "0.1.0"
+version = "0.1.1"
 description = "Measure each fact with a command, then check every file, PDF, live page and GitHub profile that repeats it."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["markdown-it-py>=4.4", "pypdf>=5"]
+dependencies = ["markdown-it-py>=4.4", "pypdf>=7.4.2"]
 
 [project.optional-dependencies]
 test = ["pytest>=8"]

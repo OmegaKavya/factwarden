@@ -1,5 +1,9 @@
-name: factwarden
+name: factwarden fact check
 description: Measure each fact with a command, then check every file, PDF, live page and GitHub profile that repeats it.
+author: Kavya Aggarwal
+branding:
+  icon: check-square
+  color: blue
 inputs:
   config:
     description: Path to the config file. It runs shell commands, so it must be trusted.
@@ -23,7 +27,7 @@ runs:
         done
     - id: setup
       if: steps.find.outputs.python == ''
-      uses: actions/setup-python@v7
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: "3.12"
         # The job keeps the Python its own commands were set up with.
@@ -33,7 +37,9 @@ runs:
         PYTHON: ${{ steps.find.outputs.python || steps.setup.outputs.python-path }}
       run: |
         "$PYTHON" -m venv "$RUNNER_TEMP/factwarden-env"
-        "$RUNNER_TEMP/factwarden-env/bin/pip" install --quiet "$GITHUB_ACTION_PATH"
+        pip="$RUNNER_TEMP/factwarden-env/bin/pip"
+        "$pip" install --quiet --only-binary :all: --require-hashes -r "$GITHUB_ACTION_PATH/action/requirements.txt"
+        "$pip" install --quiet --no-index --no-deps --no-build-isolation "$GITHUB_ACTION_PATH"
     - shell: sh
       env:
         CONFIG: ${{ inputs.config }}
