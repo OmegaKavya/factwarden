@@ -24,7 +24,7 @@ It never edits anything.
 Needs Python 3.11 or newer, on macOS or Linux. In a virtual environment:
 
 ```console
-$ pip install git+https://github.com/OmegaKavya/factwarden@v0.1.1
+$ pip install git+https://github.com/OmegaKavya/factwarden@v0.2.0
 $ factwarden --help
 ```
 
@@ -190,6 +190,32 @@ used. An unknown key in the config is an error, so a typo cannot switch a check 
 Two more words are printed and are not problems: `skipped` and `ignored`. `--offline` skips live pages
 and GitHub text and says how many it skipped. `--only ID` checks one fact.
 
+## Before each commit
+
+With [pre-commit](https://pre-commit.com), add this to `.pre-commit-config.yaml` and run `pre-commit install`:
+
+```yaml
+repos:
+  - repo: https://github.com/OmegaKavya/factwarden
+    rev: v0.2.0
+    hooks:
+      - id: factwarden
+        # args: [docs/facts.toml]   # when the config is not ./facts.toml
+```
+
+A commit that leaves a listed fact stale is then refused. The hook runs with `--offline`, because a live page
+keeps the old value until you deploy: check those with the GitHub Action below. Every command in the config runs
+at each commit. To leave out a slow one, name the facts to check, as in `args: [--only, tests, --only, version]`.
+
+- pre-commit puts its own Python first, so `python -m pytest` in a `run` line does not find your project's
+  packages and the fact is `FAILED`. Name yours, as in `.venv/bin/python -m pytest`.
+- A version read from a git tag is still the old one while you commit the text for the new one. Read it from a
+  file such as `pyproject.toml`, or leave that fact out of the hook.
+- The hook sees your staged changes only. If you stage a PDF but not all the changes to its source, it is `OLD`,
+  as it was built from text that is not in the commit. Stage the rest of the source, or stash it and rebuild.
+- pre-commit writes unstaged changes back with new file times, so a PDF you left out can be `OLD` at the next
+  commit. Rebuild it.
+
 ## GitHub Action
 
 ```yaml
@@ -208,7 +234,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0    # needed when a pdf names its source
-      - uses: OmegaKavya/factwarden@v0.1.1
+      - uses: OmegaKavya/factwarden@v0.2.0
         with:
           config: facts.toml
 ```

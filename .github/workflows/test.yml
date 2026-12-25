@@ -49,3 +49,27 @@ jobs:
       - uses: ./
         with:
           config: examples/birdlist/facts.toml
+
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install pre-commit
+      - name: The hook accepts a project that agrees and refuses a stale one
+        run: |
+          cp -R examples/birdlist "$RUNNER_TEMP/project"
+          cd "$RUNNER_TEMP/project"
+          python build_guide.py
+          git init --quiet
+          git add --all
+          pre-commit try-repo "$GITHUB_WORKSPACE" factwarden --verbose
+          echo "Common swift,air" >> species.csv
+          git add --all
+          if pre-commit try-repo "$GITHUB_WORKSPACE" factwarden > stale.txt; then
+            echo "the hook let a stale fact through"
+            exit 1
+          fi
+          grep "WRONG .*README.md:5 .*should say 13" stale.txt

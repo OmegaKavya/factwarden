@@ -98,3 +98,4 @@ def test_the_readme_installs_the_version_the_command_reports(capsys):
     assert version == tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert re.findall(r"OmegaKavya/factwarden@v?(\S+)", readme) == [version, version]
+    assert re.findall(r"repo: \S+/factwarden\n +rev: v(\S+)", readme) == [version]

@@ -1,0 +1,12 @@
+- id: factwarden
+  name: factwarden
+  description: Check that every listed copy of a project fact still matches its measurement.
+  # A live page keeps the old value until the next deploy, so it must not stop the
+  # commit that corrects it.
+  entry: factwarden --offline
+  language: python
+  # Any file can change a fact, not only one that the config names.
+  always_run: true
+  pass_filenames: false
+  stages: [pre-commit, pre-merge-commit, pre-push, manual]
+  minimum_pre_commit_version: 3.2.0

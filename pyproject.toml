@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "factwarden"
-version = "0.1.1"
+version = "0.2.0"
 description = "Measure each fact with a command, then check every file, PDF, live page and GitHub profile that repeats it."
 readme = "README.md"
 license = "MIT"
