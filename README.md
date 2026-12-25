@@ -26,7 +26,7 @@ Why it exists, with a real case it found: [One forgotten line in a README, 18 re
 Needs Python 3.11 or newer, on macOS or Linux. In a virtual environment:
 
 ```console
-$ pip install git+https://github.com/OmegaKavya/factwarden@v0.2.0
+$ pip install git+https://github.com/OmegaKavya/factwarden@v0.3.0
 $ factwarden --help
 ```
 
@@ -163,6 +163,25 @@ exactly. They are unclear when the text goes on: `MIT` in "MIT No Attribution", 
 **Floors.** `floor_within = 100` is for claims like "395+ tests". The claim must not be above the
 measured number, nor more than 100 below it.
 
+**Pinned on purpose.** An install command should follow the release, while an example kept so that others can
+repeat a result should not. Give the example a place of its own, with enough of its words to tell it apart:
+
+```toml
+[[fact.place]]
+file = "README.md"
+find = "rev: {value}"
+
+[[fact.place]]
+file = "README.md"
+find = "To repeat the 2024 benchmark: rev: {value}"
+pinned = "0.57.1"
+```
+
+It is printed as `pinned`, and the other places in the same file leave it alone. If somebody updates it along
+with the rest, it is `WRONG`. A pin holds for one value: when its words match more than one, they are `UNCLEAR`.
+Words after the value can tell two snippets apart too, also on the next lines, as in
+`find = "rev: {value} hooks: - id: lint"`. A place with `raw = true` needs a pin with `raw = true`.
+
 **Web pages** are read without scripts, `<noscript>` and elements marked `hidden` or `display: none`. A
 raised digit after a number is written with `^`, so a footnote reads `418^1 tests`; use
 `find = "{value}^1 tests"` for it. Use `raw = true` for a meta description, a badge URL or a script file.
@@ -189,7 +208,7 @@ After 20 lines with the same result a place prints only how many more there are;
 Exit status is 0 when everything agrees, 1 when there is a problem and 2 when the config cannot be
 used. An unknown key in the config is an error, so a typo cannot switch a check off.
 
-Two more words are printed and are not problems: `skipped` and `ignored`. `--offline` skips live pages
+Three more words are printed and are not problems: `pinned`, `skipped` and `ignored`. `--offline` skips live pages
 and GitHub text and says how many it skipped. `--only ID` checks one fact.
 
 ## Before each commit
@@ -199,7 +218,7 @@ With [pre-commit](https://pre-commit.com), add this to `.pre-commit-config.yaml`
 ```yaml
 repos:
   - repo: https://github.com/OmegaKavya/factwarden
-    rev: v0.2.0
+    rev: v0.3.0
     hooks:
       - id: factwarden
         # args: [docs/facts.toml]   # when the config is not ./facts.toml
@@ -236,7 +255,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0    # needed when a pdf names its source
-      - uses: OmegaKavya/factwarden@v0.2.0
+      - uses: OmegaKavya/factwarden@v0.3.0
         with:
           config: facts.toml
 ```
@@ -277,6 +296,8 @@ $ mkdir -p .claude/skills && cp -R path/to/this/repo/skills/factwarden .claude/s
 - When a place holds one right value, a stale one said in other words goes unseen: "395 automated tests"
   or "three hundred tests" for `find = "{value} tests"`, or "Tests are 395" for `"Tests: {value}"`. Give
   each wording its own place. If no wording is left that matches, the place is `NOT FOUND`.
+- Only the value next to the known words is judged. In "rev: 1.4.2 (benchmark), 1.4.0 (install)" a place with
+  `find = "rev: {value}"` says nothing about 1.4.0, whether 1.4.2 is right or pinned.
 - `find = "{value}"` alone with `type = "text"` finds only the right value, so it cannot report a stale one.
 - Known words are looked for as whole words: `find = "v{value}"` does not see "projectv1.4.1".
 - Chinese, Japanese, Korean, Thai and similar scripts do not divide words as English does, so there known

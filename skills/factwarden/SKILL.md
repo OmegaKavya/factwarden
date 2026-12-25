@@ -16,6 +16,7 @@ description: Check that every place repeating a project fact (test counts, versi
    |---|---|
    | `WRONG` in a file | Change that value at that line, and any other sentence in the file that depends on it. |
    | `WRONG` in a PDF | Fix the source, then rebuild. Never patch a PDF. |
+   | `WRONG`, where it is pinned | The value was meant to stay. Put the pinned one back, or ask whether the pin should go. |
    | `OLD` | Rebuild the PDF from its source. |
    | `WRONG` on a page | Find the file the page is built from. The page changes only after a deploy. |
    | `WRONG` on GitHub | Give the user the new text for the profile README or bio. |

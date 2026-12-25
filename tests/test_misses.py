@@ -35,6 +35,60 @@ def test_a_badge_url_carrying_the_old_number(project):
     assert "WRONG      README.md:1  'badge/tests-395%20passing' should say 418" in out
 
 
+PINNED = """
+[[fact]]
+id = "release"
+type = "text"
+run = "echo 1.5.0"
+[[fact.place]]
+file = "README.md"
+find = "rev: {value}"
+[[fact.place]]
+file = "README.md"
+find = "the 2024 benchmark: rev: {value}"
+pinned = "1.4.2"
+"""
+
+
+def test_a_pinned_value_stays_while_the_others_follow_the_fact(project):
+    project.write("facts.toml", PINNED)
+    for install, example, status, expected in (
+        ("1.5.0", "1.4.2", 0, ("ok         README.md:2", "pinned     README.md:4", "1 ok, 1 pinned")),
+        ("1.4.2", "1.4.2", 1, ("WRONG      README.md:2  'rev: 1.4.2' should say 1.5.0", "1 problem, 0 ok, 1 pinned")),
+        ("1.5.0", "1.5.0", 1, ("should say 1.4.2, where it is pinned", "1 problem, 2 ok")),
+    ):
+        project.write("README.md", f"Install:\nrev: {install}\n\nRun the 2024 benchmark: rev: {example}\n")
+        assert project.check()[0] == status, (install, example)
+        out = project.check()[1]
+        assert all(text in out for text in expected), out
+    assert "pinned to 1.4.2" in project.check("--list")[1]
+
+
+def test_a_pin_cannot_hide_a_stale_value(project):
+    # The pin's words are so few that they match the install line too.
+    project.write("facts.toml", PINNED.replace("the 2024 benchmark: ", ""))
+    for text, reason in (("Install:\nrev: 1.4.2\n\nBenchmark:\nrev: 1.4.2\n", "not the only match"),
+                         ("Install:\nrev: 1.4.2\n", "besides a pinned value")):
+        project.write("README.md", text)
+        status, out = project.check()
+        assert (status, reason in out) == (1, True), out
+    # A stale value right after the pinned one, up to the same closing words.
+    for find, pin, text in (
+        ("rev: {value} id: main", "rev: {value} id: lint", "rev: 1.4.2\nid: lint\nrev: 1.4.0\nid: main\n\nrev: 1.5.0\nid: main\n"),
+        ("{value} to install", "{value} to compare", "1.4.2 to compare and 1.4.0 to install\n\n1.5.0 to install\n"),
+    ):
+        project.write("facts.toml", PINNED.replace("the 2024 benchmark: rev: {value}", pin).replace('"rev: {value}"', f'"{find}"'))
+        project.write("README.md", text)
+        status, out = project.check()
+        assert status == 1 and "WRONG" in out and "1.4.0" in out and "1 ok, 1 pinned" in out, out
+    # A pin in one file says nothing about another.
+    project.write("facts.toml", PINNED.replace('file = "README.md"', 'file = "OTHER.md"', 1))
+    project.write("OTHER.md", "rev: 1.4.2\n")
+    project.write("README.md", "Run the 2024 benchmark: rev: 1.4.2\n")
+    status, out = project.check()
+    assert status == 1 and "WRONG      OTHER.md:1" in out, out
+
+
 def test_a_place_where_the_fact_is_gone_fails(project):
     project.write("README.md", "Covered by a large test suite.\n")
     project.write("floor.md", "395+ tests\n")

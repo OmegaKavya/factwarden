@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from factwarden.markdown import MARKDOWN_NAME, as_read
+from factwarden.measure import to_number
 from factwarden.text import clean
 
 KINDS = ("file", "pdf", "url", "github_readme", "github_bio")
@@ -30,6 +31,8 @@ class Place:
     floor_within: float | None = None
     source: str | None = None
     raw: bool = False
+    # The value this place keeps on purpose, whatever the fact measures.
+    pinned: str | None = None
 
     @property
     def remote(self):
@@ -114,7 +117,7 @@ def _fact(table, number):
 
 def _place(table, numeric, where):
     where = f"{where}, a place"
-    _only_keys(table, {*KINDS, "find", "regex", "floor_within", "source", "raw"}, where)
+    _only_keys(table, {*KINDS, "find", "regex", "floor_within", "source", "raw", "pinned"}, where)
     kinds = [kind for kind in KINDS if kind in table]
     if len(kinds) != 1:
         raise ConfigError(f"{where}: give exactly one of {', '.join(KINDS)}")
@@ -132,6 +135,12 @@ def _place(table, numeric, where):
             raise ConfigError(f"{where}: floor_within must be a number, zero or more")
         if not numeric:
             raise ConfigError(f"{where}: floor_within needs a number fact")
+    pinned = clean(_text(table, "pinned", where)).strip() if "pinned" in table else None
+    if pinned is not None:
+        if floor_within is not None:
+            raise ConfigError(f"{where}: floor_within does not apply to a pinned place")
+        if not pinned or numeric and to_number(pinned) is None:
+            raise ConfigError(f"{where}: pinned must be {'one number' if numeric else 'a visible value'}, in quotes")
     if "source" in table and kind != "pdf":
         raise ConfigError(f"{where}: source only applies to a pdf")
     if "raw" in table and (kind in ("pdf", "github_bio") or not isinstance(table["raw"], bool)):
@@ -161,6 +170,7 @@ def _place(table, numeric, where):
         floor_within=floor_within,
         source=_text(table, "source", where) if "source" in table else None,
         raw=table.get("raw", False),
+        pinned=pinned,
     )
 
 

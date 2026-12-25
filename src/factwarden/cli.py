@@ -6,7 +6,7 @@ from importlib.metadata import version
 from factwarden.check import check
 from factwarden.config import ConfigError, load
 
-PASSING = ("ok", "skipped", "ignored")
+PASSING = ("ok", "pinned", "skipped", "ignored")
 # Python calls these printable, yet they show as nothing or as a blank.
 UNSEEN = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]")
 
@@ -66,7 +66,8 @@ def main(argv=None):
                 if fact.github_token:
                     show("         with the GitHub token in its environment")
                 for place in fact.places:
-                    show(f"  checks {place.label}  {place.looking_for!r}")
+                    kept = f"  pinned to {place.pinned}" if place.pinned else ""
+                    show(f"  checks {place.label}  {place.looking_for!r}{kept}")
         return 0
 
     counts = {}
