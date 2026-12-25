@@ -2,7 +2,7 @@
 import os
 import subprocess
 
-from factwarden.measure import TOKENS
+from factwarden.measure import HOOK, TOKENS
 
 
 class AgeError(Exception):
@@ -51,9 +51,7 @@ def _commit_time(path):
 
 
 def _git(path, *arguments):
-    # A git hook sets variables that point git at another folder.
-    environment = {name: value for name, value in os.environ.items()
-                   if name not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX", *TOKENS)}
+    environment = {name: value for name, value in os.environ.items() if name not in (*HOOK, *TOKENS)}
     try:
         done = subprocess.run(["git", "--literal-pathspecs", *arguments], cwd=path.parent, env=environment,
                               capture_output=True, text=True, errors="replace", timeout=30)

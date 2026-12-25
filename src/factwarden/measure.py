@@ -10,6 +10,9 @@ from factwarden.text import clean
 
 # Meant for the tool's own requests to GitHub. Other programs start without them.
 TOKENS = ("GH_TOKEN", "GITHUB_TOKEN")
+# Set by git for its hooks. Any git command that inherits them works on the commit
+# in progress, whichever folder it runs in.
+HOOK = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX")
 
 
 class MeasureError(Exception):
@@ -55,7 +58,8 @@ def measure(fact, root, timeout):
 
 
 def _run(fact, root, timeout):
-    environment = {name: value for name, value in os.environ.items() if fact.github_token or name not in TOKENS}
+    environment = {name: value for name, value in os.environ.items()
+                   if name not in HOOK and (fact.github_token or name not in TOKENS)}
     # The command gets its own process group. Killing only the shell would leave
     # its children running and holding the output pipe open past the timeout.
     process = subprocess.Popen(

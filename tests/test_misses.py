@@ -203,6 +203,17 @@ def test_a_command_gets_the_github_token_only_when_the_fact_says_so(project, mon
         monkeypatch.delenv(name)
 
 
+def test_a_command_run_from_a_git_hook_cannot_touch_the_commit(project, monkeypatch):
+    index = project.write("commit/index.lock", "")
+    monkeypatch.setenv("GIT_INDEX_FILE", str(index))
+    monkeypatch.setenv("GIT_DIR", str(index.parent))
+    project.write("README.md", "1 tests")
+    status, out = project.check_places("mkdir other && cd other && git init -q . && touch a && git add a && git ls-files | wc -l",
+                                       "file = 'README.md'\nfind = '{value} tests'")
+    assert status == 0, out
+    assert index.read_bytes() == b"" and [path.name for path in index.parent.iterdir()] == ["index.lock"]
+
+
 def test_a_failed_measurement_is_never_a_match(project):
     project.write("README.md", "418 tests, 0 tests, None tests\n")
     place = "file = 'README.md'\nregex = '(418) tests'"
