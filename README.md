@@ -19,6 +19,8 @@ It never edits anything.
 > `factwarden --list` prints them without running anything, with control and invisible characters
 > spelled out so that nothing can hide. Text that is fetched is only searched, never executed.
 
+Why it exists, with a real case it found: [One forgotten line in a README, 18 releases later](https://dev.to/omega_kavya/one-forgotten-line-in-a-readme-18-releases-later-43gd).
+
 ## Install
 
 Needs Python 3.11 or newer, on macOS or Linux. In a virtual environment:
