@@ -30,10 +30,11 @@ Each of these READMEs told people to use an old version, and each project merged
 | [axios](https://github.com/axios/axios) | ![Stars](https://img.shields.io/github/stars/axios/axios?label=) | both CDN examples loaded 1.20.0, not 1.23.0 | [#11641](https://github.com/axios/axios/pull/11641) |
 | [html5-boilerplate](https://github.com/h5bp/html5-boilerplate) | ![Stars](https://img.shields.io/github/stars/h5bp/html5-boilerplate?label=) | the "latest stable release" link gave 9.0.0, not 9.0.1 | [#3523](https://github.com/h5bp/html5-boilerplate/pull/3523) |
 | [SwiftLint](https://github.com/realm/SwiftLint) | ![Stars](https://img.shields.io/github/stars/realm/SwiftLint?label=) | both pre-commit examples used 0.57.1, not 0.65.1 | [#7037](https://github.com/realm/SwiftLint/pull/7037) |
+| [rumdl](https://github.com/rvben/rumdl) | ![Stars](https://img.shields.io/github/stars/rvben/rumdl?label=) | the Docker example that pins a version used 0.3.0, not 0.4.4 | [#1158](https://github.com/rvben/rumdl/pull/1158) |
 | [accessibility-alt-text-bot](https://github.com/github/accessibility-alt-text-bot) | ![Stars](https://img.shields.io/github/stars/github/accessibility-alt-text-bot?label=) | all three examples used 1.7.2, not 1.8.1 | [#135](https://github.com/github/accessibility-alt-text-bot/pull/135) |
 
-`factwarden` found the one in SwiftLint. The other three were found without it and used to test it afterwards:
-on all four READMEs it reports every stale example as `WRONG` before the fix, and `ok` after it.
+`factwarden` found the one in SwiftLint. The other four were found without it and used to test it afterwards:
+on all five READMEs it reports every example in the table as `WRONG` before the fix, and `ok` after it.
 
 ## Install
 
