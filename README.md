@@ -41,7 +41,7 @@ on all five READMEs it reports every example in the table as `WRONG` before the 
 Needs Python 3.11 or newer, on macOS or Linux. In a virtual environment:
 
 ```console
-$ pip install git+https://github.com/OmegaKavya/factwarden@v0.3.0
+$ pip install factwarden
 $ factwarden --help
 ```
 
@@ -233,7 +233,7 @@ With [pre-commit](https://pre-commit.com), add this to `.pre-commit-config.yaml`
 ```yaml
 repos:
   - repo: https://github.com/OmegaKavya/factwarden
-    rev: v0.3.0
+    rev: v0.3.1
     hooks:
       - id: factwarden
         # args: [docs/facts.toml]   # when the config is not ./facts.toml
@@ -270,7 +270,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0    # needed when a pdf names its source
-      - uses: OmegaKavya/factwarden@v0.3.0
+      - uses: OmegaKavya/factwarden@v0.3.1
         with:
           config: facts.toml
 ```
@@ -345,4 +345,4 @@ The tests use a web server on this machine and never the internet.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/OmegaKavya/factwarden/blob/main/LICENSE)
